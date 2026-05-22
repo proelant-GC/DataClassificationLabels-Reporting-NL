@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f8; padding: 20px; }
+      .email-card { 
+        max-width: 600px; 
+        margin: 0 auto; 
+        background-color: #ffffff; 
+        border-radius: 8px; 
+        overflow: hidden; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        border: 1px solid #e0e0e0;
+      }
+      .header { background-color: #198754; color: #ffffff; padding: 15px 20px; text-align: center; }
+      .header h2 { margin: 0; font-size: 18px; font-weight: 500; }
+      .content { padding: 30px 20px; text-align: center; }
+      
+      .success-icon {
+        font-size: 48px;
+        color: #198754;
+        margin-bottom: 20px;
+        display: block;
+      }
+
+      .message {
+        color: #333;
+        font-size: 16px;
+        margin-bottom: 25px;
+        line-height: 1.5;
+      }
+
+      .details-box {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 15px;
+        text-align: left;
+        margin-bottom: 20px;
+        font-size: 14px;
+      }
+      
+      .label-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        background-color: #e9ecef;
+        border-radius: 4px;
+        font-weight: bold;
+        color: #495057;
+      }
+
+      .footer { 
+        font-size: 11px; 
+        color: #aaa; 
+        margin-top: 20px; 
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-card">
+      <div class="header">
+        <h2>Label Change Successful</h2>
+      </div>
+      
+      <div class="content">
+        <span class="success-icon">&#10004;</span>
+        
+        <div class="message">
+          Your request to update the data classification label has been successfully processed.
+        </div>
+
+        <div class="details-box">
+          <p style="margin: 0 0 10px 0;"><strong>Document:</strong> <?= docName ?></p>
+          <p style="margin: 0 0 10px 0;"><strong>File ID:</strong> <span style="font-family: monospace;"><?= fileId ?></span></p>
+          <p style="margin: 0 0 10px 0;"><strong>Old Label:</strong> <span class="label-badge"><?= oldL ?></span></p>
+          <p style="margin: 0;"><strong>New Label:</strong> <span class="label-badge" style="background-color: #d1e7dd; color: #0f5132;"><?= newL ?></span></p>
+        </div>
+        
+        <div class="footer">
+          Processed by DCL Automation System.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

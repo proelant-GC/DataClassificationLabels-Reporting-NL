@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      :root {
+        --bg-color: #f4f6f8;
+        --card-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      }
+      body { 
+        background-color: var(--bg-color); 
+        padding-top: 40px; 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container { 
+        max-width: 550px; 
+        background: white; 
+        padding: 40px; 
+        border-radius: 12px; 
+        box-shadow: var(--card-shadow); 
+      }
+      .header-container {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .header__logo-img {
+        max-height: 60px;
+        width: auto;
+        margin-bottom: 15px;
+        display: inline-block;
+      }
+      h2 {
+        font-size: 1.5rem;
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 0;
+      }
+      .form-label {
+        font-weight: 500;
+        color: #495057;
+        font-size: 0.95rem;
+      }
+      .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        padding: 10px 12px;
+      }
+      .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+      }
+      .btn-primary {
+        padding: 10px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      
+      <div class="header-container">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-shield-lock-fill text-primary mb-3" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M8 0c-.69 0-1.843.265-2.928.56-1.11.3-2.229.655-2.887.87a1.54 1.54 0 0 0-1.044 1.262c-.596 4.477.787 7.795 2.465 9.99a11.777 11.777 0 0 0 2.517 2.453c.386.273.744.482 1.048.625.28.132.581.24.829.24s.548-.108.829-.24a7.159 7.159 0 0 0 1.048-.625 11.775 11.775 0 0 0 2.517-2.453c1.678-2.195 3.061-5.513 2.465-9.99a1.541 1.541 0 0 0-1.044-1.263 62.467 62.467 0 0 0-2.887-.87C9.843.266 8.69 0 8 0zm0 5a1.5 1.5 0 0 1 .5 2.915l.385 1.99a.5.5 0 0 1-.491.595h-.788a.5.5 0 0 1-.49-.595l.384-1.99A1.5 1.5 0 0 1 8 5z"/>
+        </svg>
+        <h2>Aanvraag Aanpassing Data Classificatie</h2>
+      </div>
+
+      <form id="requestForm" onsubmit="submitForm(event)">
+        
+        <div class="mb-3">
+          <label for="fileInput" class="form-label">Link van het Google Drive bestand</label>
+          <input type="text" class="form-control" id="fileInput" placeholder="Plak de volledige URL van het beatand hier..." required>
+          <div class="form-text">We identificieren het bestand ID automatisch.</div>
+        </div>
+
+        <!-- Department Selection -->
+        <div class="mb-3">
+          <label for="department" class="form-label">Department</label>
+          <select class="form-select" id="department" name="department" required>
+            <option value="" disabled selected>Selecteer je department...</option>
+            <? if (typeof departments !== 'undefined' && departments.length > 0) { ?>
+              <? for (var i = 0; i < departments.length; i++) { ?>
+                <option value="<?= departments[i] ?>"><?= departments[i] ?></option>
+              <? } ?>
+            <? } else { ?>
+               <option value="" disabled>Geen departmenten geladen</option>
+            <? } ?>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="currentLabel" class="form-label">Huidig Label</label>
+          <select class="form-select" id="currentLabel" name="currentLabel" required>
+            <? for (var i = 0; i < labels.length; i++) { ?>
+              <option value="<?= labels[i] ?>"><?= labels[i] ?></option>
+            <? } ?>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="newLabel" class="form-label">Nieuw Label</label>
+          <select class="form-select" id="newLabel" name="newLabel" required>
+            <? for (var i = 0; i < labels.length; i++) { ?>
+              <option value="<?= labels[i] ?>"><?= labels[i] ?></option>
+            <? } ?>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="reason" class="form-label">Reden voor aanpassing</label>
+          <textarea class="form-control" id="reason" name="reason" rows="3" placeholder="Gelieve aan te geven waarom je de aanpassing van de classificatie wil..." required></textarea>
+        </div>
+
+        <!-- Ownership Confirmation -->
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="ownerConfirm" required>
+          <label class="form-check-label user-select-none" for="ownerConfirm">
+            Ik bevestig dat ik de eigenaar of bewerker ben van dit bestand in deze aanvraag.
+          </label>
+        </div>
+
+        <!-- NEW: Share Confirmation -->
+        <div class="form-check mb-1">
+          <input class="form-check-input" type="checkbox" id="shareConfirm" required>
+          <label class="form-check-label user-select-none" for="shareConfirm">
+            Ik bevestig dat ik het bestand met de gekozen reviewer heb gedeeld met minstens leesrechten.
+          </label>
+        </div>
+        
+        <!-- Learn More Link -->
+        <div class="mb-4" style="margin-left: 1.5em;">
+           <a href="https://docs.google.com/document/d/16fC9i69bjwcoKpIFq7smEaDyCIzaYBYEHMQWK2dRHL4" target="_blank" style="text-decoration: none; font-size: 0.9em; color: #0d6efd;">
+             Meer Info <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/></svg>
+           </a>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Verzoek Indienen</button>
+        </div>
+      </form>
+
+      <div id="message" class="mt-3 alert" style="display:none;"></div>
+    </div>
+
+    <script>
+      function submitForm(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const msg = document.getElementById('message');
+        const fileVal = document.getElementById('fileInput').value;
+        const ownerCheck = document.getElementById('ownerConfirm');
+        const shareCheck = document.getElementById('shareConfirm');
+
+        // Validation: Checkboxes
+        if (!ownerCheck.checked) {
+          alert("Je moet bevestigen dat je de eigenaar of bewerker bent van het document.");
+          return;
+        }
+        if (!shareCheck.checked) {
+          alert("Je moet bevestigen dat het bestand is gedeeld met de reviewer.");
+          return;
+        }
+        
+        // Validation: URL
+        if(fileVal.indexOf('drive.google.com') === -1 && fileVal.indexOf('docs.google.com') === -1 && fileVal.length < 20) {
+           if(!confirm("De opgegeven link/url lijkt ons geen standaard google drive link, wil je toch verder gaan?")) {
+             return;
+           }
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'Verwerking...';
+        msg.style.display = 'none';
+
+        const formObject = {
+          fileInput: fileVal,
+          department: document.getElementById('department').value,
+          currentLabel: document.getElementById('currentLabel').value,
+          newLabel: document.getElementById('newLabel').value,
+          reason: document.getElementById('reason').value
+        };
+
+        google.script.run
+          .withSuccessHandler(function(response) {
+            btn.disabled = false;
+            btn.innerText = 'Verzoek Indienen';
+            msg.className = response.success ? 'alert alert-success' : 'alert alert-danger';
+            
+            if(response.success) {
+               msg.innerHTML = `<strong>Succes!</strong> ${response.message}`;
+               document.getElementById('requestForm').reset();
+            } else {
+               msg.innerText = response.message;
+            }
+            msg.style.display = 'block';
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerText = 'Verzoek Indienen';
+            msg.className = 'alert alert-danger';
+            msg.innerText = 'System Error: ' + err.message;
+            msg.style.display = 'block';
+          })
+          .handleUserRequest(formObject);
+      }
+    </script>
+  </body>
+</html>

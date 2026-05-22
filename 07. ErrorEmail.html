@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
+      .container { border: 1px solid #ddd; padding: 20px; max-width: 600px; margin: 0 auto; border-radius: 5px; background-color: #f9f9f9; }
+      .header { background-color: #d9534f; color: white; padding: 10px; border-radius: 3px; text-align: center; }
+      .details { margin-top: 20px; background-color: #fff; padding: 15px; border: 1px solid #eee; }
+      .label { font-weight: bold; color: #555; }
+      .error-box { background-color: #ffe6e6; border-left: 5px solid #d9534f; padding: 10px; margin-top: 10px; overflow-x: auto; font-family: monospace; font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h2>System Error Report</h2>
+      </div>
+      <p>An error occurred while processing the following request in the DCL Batch Processor:</p>
+      
+      <div class="details">
+        <p><span class="label">Row Number:</span> <?= rowNumber ?></p>
+        <p><span class="label">File ID:</span> <?= fileId ?></p>
+        <p><span class="label">Status Found:</span> <?= status ?></p>
+      </div>
+
+      <div class="error-box">
+        <strong>Error Message:</strong><br>
+        <?= errorMessage ?>
+        <br><br>
+        <strong>Stack Trace:</strong><br>
+        <?= stackTrace ?>
+      </div>
+      
+      <p style="font-size: 0.9em; color: #777;">Please check the Apps Script logs (Executions) for more context.</p>
+    </div>
+  </body>
+</html>

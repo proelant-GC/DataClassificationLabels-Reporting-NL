@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f8; padding: 20px; }
+      .email-card { 
+        max-width: 600px; 
+        margin: 0 auto; 
+        background-color: #ffffff; 
+        border-radius: 8px; 
+        overflow: hidden; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+        border: 1px solid #e0e0e0;
+      }
+      /* Blue header for Automatic/Info status */
+      .header { background-color: #0d6efd; color: #ffffff; padding: 15px 20px; text-align: center; }
+      .header h2 { margin: 0; font-size: 18px; font-weight: 500; }
+      .content { padding: 20px; }
+      .row { margin-bottom: 15px; }
+      .label { font-weight: bold; color: #555; display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; }
+      .value { color: #333; font-size: 14px; }
+      
+      .diff-box { 
+        background-color: #f8f9fa; 
+        border: 1px solid #dee2e6; 
+        border-radius: 4px; 
+        padding: 10px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: space-between;
+      }
+      .old-val { color: #dc3545; text-decoration: line-through; margin-right: 10px; }
+      .arrow { color: #6c757d; margin: 0 10px; font-weight: bold; }
+      .new-val { color: #198754; font-weight: bold; margin-left: 10px; }
+
+      .reason-box {
+        background-color: #e9ecef;
+        border-left: 4px solid #0d6efd;
+        padding: 10px;
+        margin-top: 5px;
+        font-style: italic;
+      }
+
+      .btn-container { 
+        margin-top: 25px; 
+        text-align: center; 
+        border-top: 1px solid #eee; 
+        padding-top: 20px; 
+      }
+      .btn { 
+        display: inline-block; 
+        padding: 12px 24px; 
+        margin: 0 5px; 
+        text-decoration: none; 
+        border-radius: 4px; 
+        font-weight: bold; 
+        color: white !important; 
+        font-size: 14px;
+        background-color: #6c757d; /* Neutral grey for review/revert actions */
+      }
+      
+      .footer { 
+        text-align: center; 
+        font-size: 11px; 
+        color: #aaa; 
+        margin-top: 20px; 
+      }
+    </style>
+  </head>
+  <body>
+    <div class="email-card">
+      <div class="header">
+        <h2>Automatic Label Change Applied</h2>
+      </div>
+      
+      <div class="content">
+        <p style="margin-top:0; color:#555; font-size: 14px;">
+          The following label change was applied automatically based on policy rules.
+        </p>
+
+        <div class="row">
+          <span class="label">Change Details</span>
+          <div class="diff-box">
+            <span class="old-val"><?= oldL ?></span>
+            <span class="arrow">&rarr;</span>
+            <span class="new-val"><?= newL ?></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="label">Requestor</span>
+          <div class="value"><?= user ?></div>
+        </div>
+
+        <div class="row">
+          <span class="label">Reason</span>
+          <div class="reason-box">
+            "<?= reason ?>"
+          </div>
+        </div>
+        
+        <div class="row">
+          <span class="label">Document Name</span>
+          <div class="value"><?= docName ?></div>
+        </div>
+
+        <div class="row">
+          <span class="label">File ID</span>
+          <div class="value" style="font-family: monospace;"><?= fileId ?></div>
+        </div>
+
+        <div class="btn-container">
+          <a href="<?= scriptUrl ?>?view=review&id=<?= requestId ?>" class="btn">View Details / Revert</a>
+        </div>
+        
+        <div class="footer">
+          Processed by DCL Automation System.<br>
+          Request ID: <?= requestId ?>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
