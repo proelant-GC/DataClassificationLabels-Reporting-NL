@@ -1,20 +1,20 @@
 /**
  * 03. BatchProcessor
- * Handles request processing by scanning for specific statuses.
- * Reads Departments and routes emails to specific reviewers.
+ * Verwerkt de aanvraagwachtrij door te zoeken naar specifieke statussen.
+ * Leest Afdelingen en stuurt e-mails door naar specifieke beoordelaars.
  */
 
 function processBatchQueue() {
   const startTime = new Date().getTime();
   
   if (!MASTER_SHEET_ID || MASTER_SHEET_ID === 'YOUR_SPREADSHEET_ID_HERE') {
-    console.error("Master Sheet ID not configured.");
+    console.error("Master Sheet ID is niet geconfigureerd.");
     return;
   }
   const ss = SpreadsheetApp.openById(MASTER_SHEET_ID);
   const sheet = ss.getSheetByName(REQUEST_SHEET_NAME);
   if (!sheet) {
-    console.error(`Sheet "${REQUEST_SHEET_NAME}" not found.`);
+    console.error(`Blad "${REQUEST_SHEET_NAME}" niet gevonden.`);
     return;
   }
   const data = sheet.getDataRange().getValues();
@@ -22,11 +22,11 @@ function processBatchQueue() {
   
   const reviewerMap = getDepartmentReviewerMap();
 
-  console.log(`Starting Batch Scan. Total Rows: ${data.length}`);
+  console.log(`Start Batch Scan. Totaal aantal rijen: ${data.length}`);
   
   for (let i = 1; i < data.length; i++) { 
     if (new Date().getTime() - startTime > MAX_EXECUTION_TIME) {
-      console.log('Time limit approaching. Stopping batch.');
+      console.log('Tijdlimiet naderkt. Batchverwerking gestopt.');
       break; 
     }
     const row = data[i];
@@ -35,7 +35,7 @@ function processBatchQueue() {
 
     if ([STATUS.QUEUED, STATUS.APPROVED, STATUS.REJECTED, STATUS.PENDING].includes(status)) {
       
-      console.log(`Processing Row ${i + 1} Status: [${status}]`);
+      console.log(`Rij ${i + 1} verwerken. Status: [${status}]`);
       const requestId = row[COL_REQUEST_ID]; 
       const fileId = row[COL_FILE_ID]; 
       const oldL = String(row[COL_OLD_LABEL] || '').trim(); 
@@ -45,21 +45,21 @@ function processBatchQueue() {
       const reason = row[COL_REASON]; 
       const revReason = row[COL_REV_REASON]; 
       const department = String(row[COL_DEPARTMENT] || '').trim(); 
-      const docName = String(row[COL_DOC_NAME] || 'Unknown Document'); 
+      const docName = String(row[COL_DOC_NAME] || 'Onbekend document'); 
       
       let targetReviewer = String(row[COL_REVIEWER_EMAIL] || '').trim();
       
       if (!targetReviewer) {
         targetReviewer = reviewerMap[department] || REVIEWER_EMAIL;
-        console.warn(`Row ${i+1}: Reviewer not in Col L. Fallback to map: ${targetReviewer}`);
+        console.warn(`Rij ${i+1}: Beoordelaar niet in Kolom L. Teruggevallen op kaart: ${targetReviewer}`);
       }
 
       try {
-        // --- CASE 1: QUEUED OR PENDING ---
+        // --- SCENARIO 1: IN WACHTRIJ (QUEUED) OF IN BEHANDELING (PENDING) ---
         if (status === STATUS.QUEUED || status === STATUS.PENDING) {
           
           if (flow === 'AUTOMATIC') {
-            console.log(`-> Auto Flow for ${fileId} (Status: ${status})`);
+            console.log(`-> Automatische flow voor ${fileId} (Status: ${status})`);
             updateDataLabel(fileId, newL, user);
             
             sendEmail_ReviewerNotification(requestId, oldL, newL, user, fileId, reason, targetReviewer, docName);
@@ -68,39 +68,38 @@ function processBatchQueue() {
             sheet.getRange(i + 1, COL_STATUS + 1).setValue(STATUS.SUCCESS);
 
           } else {
-            // MANUAL FLOW
+            // HANDMATIGE FLOW
             if (status === STATUS.PENDING) {
-               console.log(`-> Manual Flow for ${fileId} is PENDING. Waiting for approval.`);
+               console.log(`-> Handmatige flow voor ${fileId} is IN BEHANDELING. Wacht op goedkeuring.`);
             } else {
-               console.log(`-> Manual Flow for ${fileId}. Emailing ${targetReviewer}`);
+               console.log(`-> Handmatige flow voor ${fileId}. Beoordelaar mailen: ${targetReviewer}`);
                sendEmail_ApprovalNeeded(requestId, oldL, newL, user, fileId, reason, targetReviewer, docName);
                sheet.getRange(i + 1, COL_STATUS + 1).setValue(STATUS.PENDING);
             }
           }
         }
 
-        // --- CASE 2: APPROVED ---
+        // --- SCENARIO 2: GOEDGEKEURD (APPROVED) ---
         else if (status === STATUS.APPROVED) {
-          console.log(`-> Approved. Applying Label for ${fileId}`);
+          console.log(`-> Goedgekeurd. Label toepassen voor ${fileId}`);
           updateDataLabel(fileId, newL, user); 
           sendEmail_RequestorSuccess(user, oldL, newL, fileId, requestId, docName);
           sheet.getRange(i + 1, COL_STATUS + 1).setValue(STATUS.SUCCESS);
         }
 
-        // --- CASE 3: REJECTED ---
+        // --- SCENARIO 3: AFGEWEZEN (REJECTED) ---
         else if (status === STATUS.REJECTED) {
-          console.log(`-> Rejected. Notifying User ${user}`); 
+          console.log(`-> Geweigerd. Gebruiker ${user} informeren`); 
           sendEmail_RequestorRejected(user, oldL, newL, fileId, revReason, docName);
           sheet.getRange(i + 1, COL_STATUS + 1).setValue(STATUS.REJECTED_SENT);
         }
         processedCount++;
       } catch (e) {
-        console.error(`Error processing Row ${i+1}: ${e.message}`);
+        console.error(`Fout bij verwerken van Rij ${i+1}: ${e.message}`);
         sheet.getRange(i + 1, COL_STATUS + 1).setValue(STATUS.ERROR);
         
         if (typeof ERROR_EMAIL !== 'undefined' && ERROR_EMAIL) {
           try {
-            // UPDATED REFERENCE: 07. ErrorEmail
             const template = HtmlService.createTemplateFromFile('07. ErrorEmail');
             template.rowNumber = i + 1;
             template.fileId = fileId;
@@ -109,35 +108,34 @@ function processBatchQueue() {
             template.stackTrace = e.stack;
             MailApp.sendEmail({
               to: ERROR_EMAIL,
-              subject: `[Script Error] Failed to process ${fileId}`,
+              subject: `[Systeemfout] Verwerking mislukt voor ${fileId}`,
               htmlBody: template.evaluate().getContent()
             });
           } catch (mailError) { console.error(mailError); }
         }
-        sendEmail_RequestorFailed(user, oldL, newL, fileId, "An internal error occurred during processing.");
+        sendEmail_RequestorFailed(user, oldL, newL, fileId, "Er is een interne fout opgetreden tijdens de verwerking.");
       }
     }
   }
-  console.log(`Batch complete. Actions taken on ${processedCount} rows.`);
+  console.log(`Batch voltooid. Acties uitgevoerd op ${processedCount} rijen.`);
 }
 
-// --- EMAIL HELPERS ---
+// --- E-MAIL HULPFUNCTIES ---
 
 function sendEmail_ReviewerNotification(id, oldL, newL, user, fileId, reason, reviewerEmail, docName) {
   if (!reviewerEmail) return;
   
-  // UPDATED REFERENCE: 12. AutoChangedEmail
   const template = HtmlService.createTemplateFromFile('12. AutoChangedEmail');
   template.oldL = oldL;
   template.newL = newL;
   template.user = user;
   template.fileId = fileId;
-  template.docName = docName; // Pass doc name
+  template.docName = docName;
   template.reason = reason;
   template.requestId = id;
   template.scriptUrl = ScriptApp.getService().getUrl();
 
-  const subject = `[Auto-Changed] Label Change ${oldL} -> ${newL}`;
+  const subject = `[Automatisch Gewijzigd] Labelwijziging ${oldL} -> ${newL}`;
   const htmlBody = template.evaluate().getContent();
 
   MailApp.sendEmail({
@@ -150,18 +148,17 @@ function sendEmail_ReviewerNotification(id, oldL, newL, user, fileId, reason, re
 function sendEmail_ApprovalNeeded(id, oldL, newL, user, fileId, reason, reviewerEmail, docName) {
   if (!reviewerEmail) return;
   
-  // UPDATED REFERENCE: 10. ApprovalEmail
   const template = HtmlService.createTemplateFromFile('10. ApprovalEmail');
   template.oldL = oldL;
   template.newL = newL;
   template.user = user;
   template.reason = reason;
   template.fileId = fileId;
-  template.docName = docName; // Pass doc name
+  template.docName = docName;
   template.requestId = id;
   template.scriptUrl = ScriptApp.getService().getUrl();
 
-  const subject = `[Approval Needed] Label Change ${oldL} -> ${newL}`;
+  const subject = `[Goedkeuring Vereist] Labelwijziging ${oldL} -> ${newL}`;
   const htmlBody = template.evaluate().getContent();
 
   MailApp.sendEmail({
@@ -174,29 +171,28 @@ function sendEmail_ApprovalNeeded(id, oldL, newL, user, fileId, reason, reviewer
 function sendEmail_RequestorSuccess(userEmail, oldL, newL, fileId, requestId, docName) {
   if (!userEmail || !userEmail.includes('@')) return;
   
-  // UPDATED REFERENCE: 11. SuccessEmail
   const template = HtmlService.createTemplateFromFile('11. SuccessEmail');
   template.oldL = oldL;
   template.newL = newL;
   template.fileId = fileId;
-  template.docName = docName; // Pass doc name
+  template.docName = docName;
 
-  const subject = `Approved - Request ${requestId} - Label Updated`;
+  const subject = `Goedgekeurd - Aanvraag ${requestId} - Label Bijgewerkt`;
   const htmlBody = template.evaluate().getContent();
 
   MailApp.sendEmail({ to: userEmail, subject: subject, htmlBody: htmlBody });
 }
 
 function sendEmail_RequestorRejected(userEmail, oldL, newL, fileId, reason, docName) {
-   if (!userEmail || !userEmail.includes('@')) return;
-  const subject = `[Rejected] Label Change Request Denied`;
-  const body = `Your request to change label from ${oldL} to ${newL} for file "${docName}" (${fileId}) was rejected.\n\nReason: ${reason || 'No reason provided.'}`;
+  if (!userEmail || !userEmail.includes('@')) return;
+  const subject = `[Geweigerd] Aanvraag Labelwijziging Afgewezen`;
+  const body = `Uw verzoek om het label te wijzigen van ${oldL} naar ${newL} voor het bestand "${docName}" (${fileId}) is geweigerd.\n\nReden: ${reason || 'Geen reden opgegeven.'}`;
   MailApp.sendEmail(userEmail, subject, body);
 }
 
 function sendEmail_RequestorFailed(userEmail, oldL, newL, fileId, errorMessage) {
-   if (!userEmail || !userEmail.includes('@')) return;
-   const subject = `[Failed] Label Change Request Error`;
-   const body = `Your request to change label from ${oldL} to ${newL} for file ${fileId} could not be completed.\n\nError: ${errorMessage}\n\nPlease contact support if this persists.`;
-   MailApp.sendEmail(userEmail, subject, body);
+  if (!userEmail || !userEmail.includes('@')) return;
+  const subject = `[Mislukt] Fout bij Aanvraag Labelwijziging`;
+  const body = `Uw verzoek om het label te wijzigen van ${oldL} naar ${newL} voor het bestand ${fileId} kon niet worden voltooid.\n\nFoutmelding: ${errorMessage}\n\nNeem contact op met de beheerder als dit probleem aanhoudt.`;
+  MailApp.sendEmail(userEmail, subject, body);
 }

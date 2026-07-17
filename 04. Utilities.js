@@ -1,34 +1,34 @@
 /**
  * 04. Utilities
- * Helpers for Sheets, Logging, Data access, and Drive Labels.
+ * Helpers voor Sheets, Logging, Toegang tot gegevens, en Drive Labels.
  */
 
 /**
- * Helper to fetch the document name safely.
- * 1. Tries as Script Admin (DriveApp).
- * 2. If restricted, falls back to impersonating the requestor (via OAuth/FileAccess).
+ * Helper om de documentnaam veilig op te halen.
+ * 1. Probeert directe toegang als Script-beheerder (DriveApp).
+ * 2. Indien beperkt, valt terug op impersonatie van de aanvrager (via OAuth/FileAccess).
  */
 function getDocName(fileId, userEmail) {
   try {
-    // 1. Try direct access (Fastest, works if Admin has access)
+    // 1. Probeer directe toegang (snelste methode, werkt als de beheerder toegang heeft)
     return DriveApp.getFileById(fileId).getName();
   } catch (e) {
-    // 2. Fallback: Use Service Account to impersonate the Requestor
-    // This handles cases where the file is private to the requestor
+    // 2. Terugvallen: Gebruik Service Account om de aanvrager te impersoneren
+    // Dit lost situaties op waarin het bestand privé is voor de aanvrager
     if (userEmail) {
-      console.log(`Direct access failed. Trying impersonation of ${userEmail} for file ${fileId}`);
+      console.log(`Directe toegang mislukt. Impersonatie van ${userEmail} proberen voor bestand ${fileId}`);
       const name = getFileNameAsUser(fileId, userEmail);
       if (name) return name;
     }
     
-    console.warn(`Could not fetch name for file ${fileId}: ${e.message}`);
-    return "Unknown Document (Access Restricted)";
+    console.warn(`Kon naam voor bestand ${fileId} niet ophalen: ${e.message}`);
+    return "Onbekend document (Toegang beperkt)";
   }
 }
 
 /**
- * Helper to fetch the list of departments for the dropdown
- * Reads from PARAMETER_SHEET_NAME, Column E
+ * Helper om de lijst met afdelingen op te halen voor de dropdown
+ * Leest uit PARAMETER_SHEET_NAME, Kolom E
  */
 function getDepartmentList() {
   const ss = SpreadsheetApp.openById(MASTER_SHEET_ID);
@@ -38,16 +38,16 @@ function getDepartmentList() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return [];
 
-  // Get values from Column E (index 4 + 1 = 5) starting row 2
+  // Haal waarden op uit Kolom E (index 4 + 1 = 5) beginnend bij rij 2
   const values = sheet.getRange(2, COL_PARAM_DEPT + 1, lastRow - 1, 1).getValues();
   
-  // Filter empty strings and return flat array
+  // Filter lege waarden en retourneer platte array
   return values.map(r => r[0]).filter(String);
 }
 
 /**
- * Helper to fetch the map of Departments to Reviewers
- * Returns object: { "Marketing": "bob@example.com", "IT": "alice@example.com" }
+ * Helper om de kaart van Afdelingen naar Beoordelaars op te halen
+ * Retourneert object: { "Marketing": "bob@example.com", "IT": "alice@example.com" }
  */
 function getDepartmentReviewerMap() {
   const ss = SpreadsheetApp.openById(MASTER_SHEET_ID);
@@ -57,7 +57,7 @@ function getDepartmentReviewerMap() {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return {};
 
-  // Get columns E and F
+  // Haal kolommen E en F op
   const values = sheet.getRange(2, COL_PARAM_DEPT + 1, lastRow - 1, 2).getValues();
   const map = {};
   
@@ -73,31 +73,52 @@ function getDepartmentReviewerMap() {
 }
 
 /**
- * Encapsulating function that first adds the scriptUser/Admin as editor
- * Sets the DCL
- * Removes the editor 
+ * Inkapselende functie die eerst de scriptUser/Admin toevoegt als bewerker,
+ * het classificatielabel (DCL) bijwerkt en vervolgens de bewerker weer verwijdert.
  */
 function updateDataLabel(fileId, labelChoiceName, userEmail) 
 {
-    // step 1 : add admin to file to give sufficient rights 
-    console.log('trying to add '+SCRIPT_USER+' to file ID '+fileId+ ' as user '+userEmail);
-    addEditorToFile(SCRIPT_USER, fileId, userEmail) 
-    // step 2 : update the label
-    console.log('trying to add change label to file ID '+fileId);
-    updateDCL(fileId, labelChoiceName, userEmail) 
-    // step 3 : remove the admin as editor from the file 
-    console.log('trying to remove '+SCRIPT_USER+' from file ID '+fileId+ ' as user '+userEmail);
-    removeEditorFromFile(SCRIPT_USER, fileId, userEmail) 
+    const isSameUser = (SCRIPT_USER.toLowerCase().trim() === userEmail.toLowerCase().trim());
+    let addedPermission = false;
+
+    // Stap 1: Voeg beheerder toe aan bestand om voldoende rechten te verlenen (alleen als het niet dezelfde gebruiker is)
+    if (!isSameUser) {
+      try {
+        console.log('Proberen om '+SCRIPT_USER+' toe te voegen aan bestand-ID '+fileId+ ' als gebruiker '+userEmail);
+        addEditorToFile(SCRIPT_USER, fileId, userEmail);
+        addedPermission = true;
+      } catch (e) {
+        console.warn('Opmerking: Kon beheerder niet expliciet toevoegen (heeft mogelijk al toegang of is de eigenaar): ' + e.message);
+      }
+    } else {
+      console.log('SCRIPT_USER is identiek aan userEmail. Toevoegen van editor overgeslagen.');
+    }
+    
+    // Stap 2: Update het label
+    console.log('Label proberen te wijzigen voor bestand-ID '+fileId);
+    updateDCL(fileId, labelChoiceName, userEmail); 
+    
+    // Stap 3: Verwijder de beheerder als bewerker van het bestand (alleen als deze in stap 1 is toegevoegd)
+    if (!isSameUser && addedPermission) {
+      try {
+        console.log('Proberen om '+SCRIPT_USER+' te verwijderen van bestand-ID '+fileId+ ' als gebruiker '+userEmail);
+        removeEditorFromFile(SCRIPT_USER, fileId, userEmail);
+      } catch (e) {
+        console.warn('Opmerking: Kon beheerder niet verwijderen (rechten zijn mogelijk overgeërfd of niet direct aanpasbaar): ' + e.message);
+      }
+    } else {
+      console.log('Verwijderen van editor overgeslagen (zelfde gebruiker of geen rechten toegevoegd in stap 1).');
+    }
 }
 
 function updateDCL(fileId, labelChoiceName, userEmail) {
   try {
     const choiceId = LABEL_VALUE_MAP[labelChoiceName];
     if (!choiceId) {
-      console.error(`Error: "${labelChoiceName}" is not defined in LABEL_VALUE_MAP.`);
+      console.error(`Fout: "${labelChoiceName}" is niet gedefinieerd in LABEL_VALUE_MAP.`);
       return;
     }
-    console.log(`Applying Label Choice: "${labelChoiceName}" (ID: ${choiceId})`);
+    console.log(`Labelkeuze toepassen: "${labelChoiceName}" (ID: ${choiceId})`);
 
     const resource = {
       "labelModifications": [
@@ -114,12 +135,13 @@ function updateDCL(fileId, labelChoiceName, userEmail) {
     };
 
     const result = Drive.Files.modifyLabels(resource, fileId);
-    console.log(`Success! Classification "${labelChoiceName}" applied to file ${fileId}.`);
+    console.log(`Succes! Classificatie "${labelChoiceName}" toegepast op bestand ${fileId}.`);
   } catch (error) {
-    console.error("Error updating label:", error.toString());
+    console.error("Fout bij bijwerken van label:", error.toString());
     if (error.details) {
       console.error("Details:", JSON.stringify(error.details, null, 2));
     }
+    throw error; // Opnieuw gooien zodat batchprocessor weet dat de label-update zelf mislukt is
   }
 }
 
@@ -131,34 +153,33 @@ function extractFileIdFromUrl(url) {
 
 function setupSheetStructure() {
   if (MASTER_SHEET_ID === 'YOUR_SPREADSHEET_ID_HERE') {
-    SpreadsheetApp.getUi().alert('Please update MASTER_SHEET_ID in "00. Parameters & Menu" first.');
+    SpreadsheetApp.getUi().alert('Update eerst de MASTER_SHEET_ID in "00. Parameters & Menu".');
     return;
   }
   
   const ss = SpreadsheetApp.openById(MASTER_SHEET_ID);
   
-  // 1. Requests Sheet
+  // 1. Verzoeken Blad (Requests)
   let reqSheet = ss.getSheetByName(REQUEST_SHEET_NAME);
   if (!reqSheet) {
     reqSheet = ss.insertSheet(REQUEST_SHEET_NAME);
-    // UPDATED HEADER: Added 'Document Name' at end (Column M)
     reqSheet.appendRow(['ID', 'Timestamp', 'Old Label', 'New Label', 'User', 'File ID', 'Flow Type', 'Status', 'Reason', 'Reviewer Reason', 'Requestor Department', 'Reviewer Email', 'Document Name']);
     reqSheet.setFrozenRows(1);
   } else {
-    // Migration check
+    // Migratiecontrole
     const headers = reqSheet.getRange(1, 1, 1, reqSheet.getLastColumn()).getValues()[0];
     if (headers.length < 13) {
        reqSheet.getRange(1, 13).setValue('Document Name'); // M
     }
   }
 
-  // 2. Parameters Sheet
+  // 2. Parameters Blad
   let paramSheet = ss.getSheetByName(PARAMETER_SHEET_NAME);
   if (!paramSheet) {
     paramSheet = ss.insertSheet(PARAMETER_SHEET_NAME);
   }
   
-  // POPULATE PARAMETERS IF EMPTY
+  // Vul parameters als deze leeg zijn
   if (paramSheet.getLastRow() <= 1) {
     if (paramSheet.getLastRow() === 0) {
        paramSheet.appendRow(['', '', '', '', 'Department List', 'Reviewer Email']); 
@@ -171,7 +192,7 @@ function setupSheetStructure() {
     paramSheet.setFrozenRows(1);
   }
 
-  // 3. Log Sheet
+  // 3. Log Blad
   let logSheet = ss.getSheetByName(LOG_SHEET_NAME);
   if (!logSheet) {
     logSheet = ss.insertSheet(LOG_SHEET_NAME);
@@ -179,7 +200,7 @@ function setupSheetStructure() {
     logSheet.setFrozenRows(1);
   }
 
-  // 4. Data Sheet
+  // 4. Data Blad
   let dataSheet = ss.getSheetByName(DATA_SHEET_NAME);
   if (!dataSheet) {
     dataSheet = ss.insertSheet(DATA_SHEET_NAME);
@@ -208,13 +229,13 @@ function logRequestToSheet(data) {
       data.status, 
       data.reason, 
       '',
-      data.department,    // Column K
-      data.reviewerEmail, // Column L
-      data.docName        // Column M
+      data.department,    // Kolom K
+      data.reviewerEmail, // Kolom L
+      data.docName        // Kolom M
     ]);
   } catch (e) {
     logError('logRequestToSheet Lock Failed', e);
-    throw new Error("Server busy, please try again.");
+    throw new Error("Server druk bezet, probeer het later nog eens.");
   } finally {
     lock.releaseLock();
   }
@@ -234,7 +255,7 @@ function updateRequestStatus(id, newStatus, reviewerReason) {
       sheet.getRange(row, COL_REV_REASON + 1).setValue(reviewerReason);
     }
   } else {
-    logError('updateRequestStatus', 'ID not found: ' + id);
+    logError('updateRequestStatus', 'ID niet gevonden: ' + id);
   }
 }
 
@@ -257,7 +278,7 @@ function getRequestById(id) {
         reason: data[i][8],
         department: data[i][10],
         reviewerEmail: data[i][11],
-        docName: data[i][12] // Column M
+        docName: data[i][12] // Kolom M
       };
     }
   }
@@ -275,6 +296,6 @@ function logError(context, error) {
       sheet.appendRow([new Date(), context, error.toString()]);
     }
   } catch (loggingError) {
-    console.error("FAILED TO LOG TO SHEET: " + loggingError.toString());
+    console.error("LOGGEN NAAR SHEET MISLUKT: " + loggingError.toString());
   }
 }

@@ -70,12 +70,12 @@
   <body>
     <div class="email-card">
       <div class="header">
-        <h2>Label Change Request</h2>
+        <h2>Aanvraag labelwijziging</h2>
       </div>
       
       <div class="content">
         <div class="row">
-          <span class="label">Requested Change</span>
+          <span class="label">Aangevraagde wijziging</span>
           <div class="diff-box">
             <span class="old-val"><?= oldL ?></span>
             <span class="arrow">&rarr;</span>
@@ -84,34 +84,34 @@
         </div>
 
         <div class="row">
-          <span class="label">Requestor</span>
+          <span class="label">Aanvrager</span>
           <div class="value"><?= user ?></div>
         </div>
 
         <div class="row">
-          <span class="label">Justification</span>
+          <span class="label">Toelichting</span>
           <div class="reason-box">
             "<?= reason ?>"
           </div>
         </div>
         
         <div class="row">
-          <span class="label">Document Name</span>
+          <span class="label">Documentnaam</span>
           <div class="value"><?= docName ?></div>
         </div>
 
         <div class="row">
-          <span class="label">File ID</span>
+          <span class="label">Bestands-ID</span>
           <div class="value" style="font-family: monospace;"><?= fileId ?></div>
         </div>
 
         <div class="btn-container">
-          <a href="<?= scriptUrl ?>?view=review&id=<?= requestId ?>" class="btn">Review Request</a>
+          <a href="<?= scriptUrl ?>?view=review&id=<?= requestId ?>" class="btn">Aanvraag beoordelen</a>
         </div>
         
         <div class="footer">
-          Requests are processed by the DCL Automation System.<br>
-          Request ID: <?= requestId ?>
+          Aanvragen worden verwerkt door het DCL Automatiseringssysteem.<br>
+          Aanvraag-ID: <?= requestId ?>
         </div>
       </div>
     </div>

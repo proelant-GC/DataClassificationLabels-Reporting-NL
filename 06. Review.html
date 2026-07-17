@@ -11,54 +11,67 @@
       .card-header { background-color: #343a40; color: white; font-weight: 500; padding: 15px 20px; }
       .card-body { padding: 30px; }
       .d-none { display: none !important; }
+      .info-warning { background-color: #fff3cd; border: 1px solid #ffe69c; color: #664d03; border-radius: 6px; padding: 12px; font-size: 0.9rem; margin-bottom: 15px; }
     </style>
   </head>
   <body>
     <div class="container">
       <div class="header-logo">
-         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-shield-check" viewBox="0 0 16 16"><path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453c-.386.273-.744.482-1.048.625a1.147 1.147 0 0 1-1.166 0c-.304-.143-.662-.352-1.048-.625a11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 62.456 62.456 0 0 1 5.072.56z"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z"/></svg>
+         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-shield-check" viewBox="0 0 16 16"><path d="M5.338 1.59a61.44 61.44 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.725 10.725 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a.55.55 0 0 0 .101.025.615.615 0 0 0 .1-.025c.076-.023.174-.061.294-.118.24-.113.547-.29.893-.533a10.726 10.726 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.775 11.775 0 0 1-2.517 2.453c-.386.273-.744.482-1.048.625a1.147 1.147 0 0 1-1.166 0c-.304-.143-.662-.352-1.048-.625a11.777 11.777 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.43 62.456 62.456 0 0 1 5.072.56z"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0z"/></svg>
       </div>
       <div class="card">
-        <div class="card-header" id="cardTitle">Review Request</div>
+        <div class="card-header" id="cardTitle">Beoordeel aanvraag</div>
         <div class="card-body">
           <? if (!data) { ?>
-            <div class="alert alert-danger">Request not found or invalid ID.</div>
+            <div class="alert alert-danger">Aanvraag niet gevonden of ongeldig ID.</div>
           <? } else { ?>
             <div id="mainView">
-              <a href="https://docs.google.com/open?id=<?= data.fileId ?>" target="_blank" class="btn btn-primary w-100 mb-4 shadow-sm">Review Document</a>
-              <h5 class="card-title mb-3">Change: <?= data.oldLabel ?> &rarr; <?= data.newLabel ?></h5>
+              <a href="https://docs.google.com/open?id=<?= data.fileId ?>" target="_blank" class="btn btn-primary w-100 mb-4 shadow-sm">Document beoordelen</a>
+              <h5 class="card-title mb-3">Wijziging: <?= data.oldLabel ?> &rarr; <?= data.newLabel ?></h5>
               <p class="card-text mb-1"><strong>Document:</strong> <?= data.docName ?></p>
-              <p class="card-text mb-1"><strong>User:</strong> <?= data.user ?></p>
-              <p class="card-text mb-1"><strong>Reason:</strong> <?= data.reason ?></p>
-              <p class="card-text mb-3"><strong>Current Status:</strong> <span class="badge bg-secondary"><?= data.status ?></span></p>
+              <p class="card-text mb-1"><strong>Gebruiker:</strong> <?= data.user ?></p>
+              <p class="card-text mb-1"><strong>Reden:</strong> <?= data.reason ?></p>
+              <p class="card-text mb-3"><strong>Huidige status:</strong> <span class="badge bg-secondary"><?= data.status ?></span></p>
               <hr>
               <div id="actionButtons">
                 <? if (data.flow === 'AUTOMATIC' && data.status === 'SUCCESS') { ?>
-                  <button onclick="showDeny()" class="btn btn-danger w-100">Revert Change</button>
+                  <button onclick="showDeny()" class="btn btn-danger w-100">Wijziging terugdraaien</button>
                 <? } else if (data.flow === 'MANUAL' && data.status === 'PENDING') { ?>
                   <div class="row g-2">
-                    <div class="col-6"><button onclick="showApprove()" class="btn btn-success w-100">Approve</button></div>
-                    <div class="col-6"><button onclick="showDeny()" class="btn btn-danger w-100">Deny</button></div>
+                    <div class="col-6"><button onclick="showApprove()" class="btn btn-success w-100">Goedkeuren</button></div>
+                    <div class="col-6"><button onclick="showDeny()" class="btn btn-danger w-100">Weigeren</button></div>
                   </div>
                 <? } else { ?>
-                  <div class="alert alert-info">Request status: <?= data.status ?></div>
+                  <div class="alert alert-info">Status aanvraag: <?= data.status ?></div>
                 <? } ?>
               </div>
             </div>
             <div id="approveView" class="d-none">
-              <h5 class="text-success mb-3">Confirm Approval</h5>
-              <textarea id="approveReason" class="form-control mb-3" rows="2" placeholder="Approval note..."></textarea>
+              <h5 class="text-success mb-3">Goedkeuring bevestigen</h5>
+              
+              <!-- Statische waarschuwingstekst voor de gebruiker -->
+              <div class="info-warning">
+                <strong>Let op:</strong> Het verwerken van de goedkeuring duurt ongeveer 10 tot 20 seconden. Gelieve na het klikken op "Bevestigen" geduld te hebben en het venster niet te sluiten of te herladen.
+              </div>
+
+              <textarea id="approveReason" class="form-control mb-3" rows="2" placeholder="Opmerking bij goedkeuring..."></textarea>
               <div class="row g-2">
-                <div class="col-6"><button onclick="submitAction('APPROVE')" class="btn btn-success w-100">Confirm</button></div>
-                <div class="col-6"><button onclick="resetView()" class="btn btn-outline-secondary w-100">Cancel</button></div>
+                <div class="col-6"><button id="btnConfirmApprove" onclick="submitAction('APPROVE')" class="btn btn-success w-100">Bevestigen</button></div>
+                <div class="col-6"><button onclick="resetView()" class="btn btn-outline-secondary w-100">Annuleren</button></div>
               </div>
             </div>
             <div id="denyView" class="d-none">
-              <h5 class="text-danger mb-3">Confirm Denial/Revert</h5>
-              <textarea id="denyReason" class="form-control mb-3" rows="3" placeholder="Reason (required)..." oninput="checkDenyInput()"></textarea>
+              <h5 class="text-danger mb-3">Weigering/Terugdraaiing bevestigen</h5>
+              
+              <!-- Statische waarschuwingstekst voor de gebruiker -->
+              <div class="info-warning">
+                <strong>Let op:</strong> Het verwerken van deze actie duurt ongeveer 10 tot 20 seconden. Gelieve na het klikken op "Bevestigen" geduld te hebben en het venster niet te sluiten of te herladen.
+              </div>
+
+              <textarea id="denyReason" class="form-control mb-3" rows="3" placeholder="Reden (verplicht)..." oninput="checkDenyInput()"></textarea>
               <div class="row g-2">
-                <div class="col-6"><button id="btnSubmitDeny" onclick="submitAction('DENY')" class="btn btn-danger w-100" disabled>Confirm</button></div>
-                <div class="col-6"><button onclick="resetView()" class="btn btn-outline-secondary w-100">Cancel</button></div>
+                <div class="col-6"><button id="btnSubmitDeny" onclick="submitAction('DENY')" class="btn btn-danger w-100" disabled>Bevestigen</button></div>
+                <div class="col-6"><button onclick="resetView()" class="btn btn-outline-secondary w-100">Annuleren</button></div>
               </div>
             </div>
           <? } ?>
@@ -70,9 +83,34 @@
       function showDeny() { document.getElementById('mainView').classList.add('d-none'); document.getElementById('denyView').classList.remove('d-none'); }
       function resetView() { document.getElementById('mainView').classList.remove('d-none'); document.getElementById('approveView').classList.add('d-none'); document.getElementById('denyView').classList.add('d-none'); }
       function checkDenyInput() { document.getElementById('btnSubmitDeny').disabled = (document.getElementById('denyReason').value.trim() === ''); }
+      
       function submitAction(type) {
-        const payload = { id: "<?= requestId ?>", action: type, reason: type === 'DENY' ? document.getElementById('denyReason').value : document.getElementById('approveReason').value };
-        google.script.run.withSuccessHandler(() => { document.querySelector('.card-body').innerHTML = '<div class="alert alert-success">Action Processed.</div>'; }).handleReviewAction(payload);
+        // Schakel de knoppen uit en toon een simpele statische tekst om dubbelklikken te voorkomen
+        if (type === 'APPROVE') {
+          const btn = document.getElementById('btnConfirmApprove');
+          btn.disabled = true;
+          btn.innerText = 'Verwerken...';
+        } else {
+          const btn = document.getElementById('btnSubmitDeny');
+          btn.disabled = true;
+          btn.innerText = 'Verwerken...';
+        }
+
+        const payload = { 
+          id: "<?= requestId ?>", 
+          action: type, 
+          reason: type === 'DENY' ? document.getElementById('denyReason').value : document.getElementById('approveReason').value 
+        };
+
+        // Eenvoudige en stabiele Google Script aanroep zonder complexe iframe-herstarts
+        google.script.run
+          .withSuccessHandler(function(response) {
+            document.querySelector('.card-body').innerHTML = '<div class="alert alert-success text-center my-3 fw-bold">Actie succesvol verwerkt.</div>';
+          })
+          .withFailureHandler(function(err) {
+            document.querySelector('.card-body').innerHTML = '<div class="alert alert-danger text-center my-3">Systeemfout: ' + err.message + '</div>';
+          })
+          .handleReviewAction(payload);
       }
     </script>
   </body>

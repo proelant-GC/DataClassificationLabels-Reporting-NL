@@ -1,22 +1,22 @@
 /**
  * 08. FileAccess
- * Handles request processing by scanning for specific statuses.
+ * Behandelt verzoeken voor bestandsbeheer en machtigingen via Drive API v3.
  */
 
 /**
- * Retrieves file name by impersonating a user via Service Account
+ * Haalt de bestandsnaam veilig op door een gebruiker te impersoneren via de Service Account
  */
 function getFileNameAsUser(fileId, userEmail) {
   try {
-    // Obtain service scoped to the specific user
+    // Verkrijg OAuth-service geconfigureerd voor de specifieke gebruiker
     const service = getOAuthService(userEmail);
     
     if (!service.hasAccess()) {
-      console.warn('OAuth Access Check Failed for: ' + userEmail + '. Error: ' + service.getLastError());
+      console.warn('OAuth Access Check mislukt voor: ' + userEmail + '. Fout: ' + service.getLastError());
       return null;
     }
     
-    // Call Drive API (v3) to get only the 'name' field
+    // Roep Drive API (v3) aan om alleen het 'name' veld op te vragen
     const url = `https://www.googleapis.com/drive/v3/files/${fileId}?fields=name`;
     const params = {
       method: 'get',
@@ -29,7 +29,7 @@ function getFileNameAsUser(fileId, userEmail) {
       const data = JSON.parse(response.getContentText());
       return data.name;
     } else {
-      console.warn(`Drive API Error (${response.getResponseCode()}): ${response.getContentText()}`);
+      console.warn(`Drive API Fout (${response.getResponseCode()}): ${response.getContentText()}`);
     }
   } catch (e) {
     console.warn("getFileNameAsUser Exception: " + e.toString());
@@ -41,7 +41,7 @@ function addEditorToFile(email, fileId, subject)
 {
   var service = getOAuthService(subject);
   if (!service.hasAccess()) {
-    Logger.log('💥 Authentication Failed: ' + service.getLastError());
+    Logger.log('💥 Authenticatie mislukt: ' + service.getLastError());
     return;
   }
   var token = service.getAccessToken();
@@ -62,9 +62,9 @@ function addEditorToFile(email, fileId, subject)
   var response = UrlFetchApp.fetch(url, options);
 
   if (response.getResponseCode() === 200) {
-    Logger.log('Successfully added ' + email + ' as editor to file ' + fileId);
+    Logger.log('Met succes ' + email + ' toegevoegd als bewerker aan bestand ' + fileId);
   } else {
-    throw new Error('Failed to add editor: ' + response.getContentText());
+    throw new Error('Mislukt om bewerker toe te voegen: ' + response.getContentText());
   }
 }
 
@@ -72,12 +72,13 @@ function removeEditorFromFile(email, fileId, subject)
 {
   var service = getOAuthService(subject);
   if (!service.hasAccess()) {
-    Logger.log('💥 Authentication Failed: ' + service.getLastError());
+    Logger.log('💥 Authenticatie mislukt: ' + service.getLastError());
     return;
   }
   var token = service.getAccessToken();
 
-  var listUrl = 'https://www.googleapis.com/drive/v3/files/' + fileId + '/permissions?fields=permissions(id,emailAddress)';
+  // Vraag ID, e-mailadres én de rol op om te voorkomen dat we de eigenaar proberen te verwijderen
+  var listUrl = 'https://www.googleapis.com/drive/v3/files/' + fileId + '/permissions?fields=permissions(id,emailAddress,role)';
   var listOptions = {
     method: 'get',
     headers: { Authorization: 'Bearer ' + token }
@@ -89,7 +90,12 @@ function removeEditorFromFile(email, fileId, subject)
   var permissionId = null;
   if (permissions) {
     for (var i = 0; i < permissions.length; i++) {
-      if (permissions[i].emailAddress === email) {
+      if (permissions[i].emailAddress && permissions[i].emailAddress.toLowerCase().trim() === email.toLowerCase().trim()) {
+        // Veiligheidsklep: als deze gebruiker de eigenaar (owner) is, sla de verwijdering over
+        if (permissions[i].role === 'owner') {
+          Logger.log('⚠️ Machtiging voor ' + email + ' betreft de bestandseigenaar. Verwijdering overgeslagen.');
+          return;
+        }
         permissionId = permissions[i].id;
         break;
       }
@@ -97,7 +103,7 @@ function removeEditorFromFile(email, fileId, subject)
   }
 
   if (!permissionId) {
-    Logger.log('⚠️ Email ' + email + ' not found on this file. No action taken.');
+    Logger.log('⚠️ E-mail ' + email + ' niet rechtstreeks gevonden op dit bestand. Geen actie ondernomen.');
     return;
   }
 
@@ -110,8 +116,8 @@ function removeEditorFromFile(email, fileId, subject)
   var deleteResponse = UrlFetchApp.fetch(deleteUrl, deleteOptions);
 
   if (deleteResponse.getResponseCode() === 204 || deleteResponse.getResponseCode() === 200) {
-    Logger.log('✅ Successfully removed editor rights for: ' + email);
+    Logger.log('✅ Met succes de schrijfrechten ingetrokken voor: ' + email);
   } else {
-    throw new Error('Failed to remove editor: ' + deleteResponse.getContentText());
+    throw new Error('Mislukt om bewerker te verwijderen: ' + deleteResponse.getContentText());
   }
 }

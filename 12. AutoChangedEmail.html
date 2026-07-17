@@ -71,16 +71,16 @@
   <body>
     <div class="email-card">
       <div class="header">
-        <h2>Automatic Label Change Applied</h2>
+        <h2>Automatische labelwijziging toegepast</h2>
       </div>
       
       <div class="content">
         <p style="margin-top:0; color:#555; font-size: 14px;">
-          The following label change was applied automatically based on policy rules.
+          De volgende labelwijziging is automatisch toegepast op basis van de beleidsregels.
         </p>
 
         <div class="row">
-          <span class="label">Change Details</span>
+          <span class="label">Details van de wijziging</span>
           <div class="diff-box">
             <span class="old-val"><?= oldL ?></span>
             <span class="arrow">&rarr;</span>
@@ -89,34 +89,34 @@
         </div>
 
         <div class="row">
-          <span class="label">Requestor</span>
+          <span class="label">Aanvrager</span>
           <div class="value"><?= user ?></div>
         </div>
 
         <div class="row">
-          <span class="label">Reason</span>
+          <span class="label">Reden</span>
           <div class="reason-box">
             "<?= reason ?>"
           </div>
         </div>
         
         <div class="row">
-          <span class="label">Document Name</span>
+          <span class="label">Documentnaam</span>
           <div class="value"><?= docName ?></div>
         </div>
 
         <div class="row">
-          <span class="label">File ID</span>
+          <span class="label">Bestands-ID</span>
           <div class="value" style="font-family: monospace;"><?= fileId ?></div>
         </div>
 
         <div class="btn-container">
-          <a href="<?= scriptUrl ?>?view=review&id=<?= requestId ?>" class="btn">View Details / Revert</a>
+          <a href="<?= scriptUrl ?>?view=review&id=<?= requestId ?>" class="btn">Details bekijken / Terugdraaien</a>
         </div>
         
         <div class="footer">
-          Processed by DCL Automation System.<br>
-          Request ID: <?= requestId ?>
+          Verwerkt door het DCL Automatiseringssysteem.<br>
+          Aanvraag-ID: <?= requestId ?>
         </div>
       </div>
     </div>

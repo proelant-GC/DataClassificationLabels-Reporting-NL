@@ -14,25 +14,25 @@
   <body>
     <div class="container">
       <div class="header">
-        <h2>System Error Report</h2>
+        <h2>Systeemfoutrapport</h2>
       </div>
-      <p>An error occurred while processing the following request in the DCL Batch Processor:</p>
+      <p>Er is een fout opgetreden tijdens het verwerken van de volgende aanvraag in de DCL Batchverwerker:</p>
       
       <div class="details">
-        <p><span class="label">Row Number:</span> <?= rowNumber ?></p>
-        <p><span class="label">File ID:</span> <?= fileId ?></p>
-        <p><span class="label">Status Found:</span> <?= status ?></p>
+        <p><span class="label">Rijnummer:</span> <?= rowNumber ?></p>
+        <p><span class="label">Bestands-ID:</span> <?= fileId ?></p>
+        <p><span class="label">Gevonden status:</span> <?= status ?></p>
       </div>
 
       <div class="error-box">
-        <strong>Error Message:</strong><br>
+        <strong>Foutmelding:</strong><br>
         <?= errorMessage ?>
         <br><br>
-        <strong>Stack Trace:</strong><br>
+        <strong>Stacktrace:</strong><br>
         <?= stackTrace ?>
       </div>
       
-      <p style="font-size: 0.9em; color: #777;">Please check the Apps Script logs (Executions) for more context.</p>
+      <p style="font-size: 0.9em; color: #777;">Controleer de Apps Script logs (Uitvoeringen) voor meer context.</p>
     </div>
   </body>
 </html>

@@ -72,21 +72,21 @@
         
         <div class="mb-3">
           <label for="fileInput" class="form-label">Link van het Google Drive bestand</label>
-          <input type="text" class="form-control" id="fileInput" placeholder="Plak de volledige URL van het beatand hier..." required>
-          <div class="form-text">We identificieren het bestand ID automatisch.</div>
+          <input type="text" class="form-control" id="fileInput" placeholder="Plak de volledige URL van het bestand hier..." required>
+          <div class="form-text">We identificeren het bestand ID automatisch.</div>
         </div>
 
         <!-- Department Selection -->
         <div class="mb-3">
-          <label for="department" class="form-label">Department</label>
+          <label for="department" class="form-label">Afdeling</label>
           <select class="form-select" id="department" name="department" required>
-            <option value="" disabled selected>Selecteer je department...</option>
+            <option value="" disabled selected>Selecteer je afdeling...</option>
             <? if (typeof departments !== 'undefined' && departments.length > 0) { ?>
               <? for (var i = 0; i < departments.length; i++) { ?>
                 <option value="<?= departments[i] ?>"><?= departments[i] ?></option>
               <? } ?>
             <? } else { ?>
-               <option value="" disabled>Geen departmenten geladen</option>
+               <option value="" disabled>Geen afdelingen geladen</option>
             <? } ?>
           </select>
         </div>
@@ -201,7 +201,7 @@
             btn.disabled = false;
             btn.innerText = 'Verzoek Indienen';
             msg.className = 'alert alert-danger';
-            msg.innerText = 'System Error: ' + err.message;
+            msg.innerText = 'Systeemfout: ' + err.message;
             msg.style.display = 'block';
           })
           .handleUserRequest(formObject);
